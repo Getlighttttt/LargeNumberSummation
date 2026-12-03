@@ -58,28 +58,45 @@ public sealed class SignedNumber
     {
         return _digits[index];
     }
-
+    
     /// <summary>
-    /// Converts the internal representation to conventional decimal notation.
+    /// Returns the requested number of leading decimal digits,
+    /// preserving the sign of the number.
     /// </summary>
-    public override string ToString()
+    public string GetLeadingDigits(int count)
     {
-        char[] characters = new char[DigitCount + (IsNegative ? 1 : 0)];
+        if (count <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(count),
+                "Digit count must be greater than zero.");
+        }
 
+        int digitsToReturn = Math.Min(count, DigitCount);
         int offset = IsNegative ? 1 : 0;
+
+        char[] characters = new char[digitsToReturn + offset];
 
         if (IsNegative)
         {
             characters[0] = '-';
         }
 
-        // Reverse the digit order for conventional decimal notation.
-        for (int i = 0; i < DigitCount; i++)
+        // Read only the requested digits from the most significant end.
+        for (int i = 0; i < digitsToReturn; i++)
         {
             characters[offset + i] =
                 (char)('0' + _digits[DigitCount - 1 - i]);
         }
 
         return new string(characters);
+    }
+
+    /// <summary>
+    /// Converts the complete number to conventional decimal notation.
+    /// </summary>
+    public override string ToString()
+    {
+        return GetLeadingDigits(DigitCount);
     }
 }

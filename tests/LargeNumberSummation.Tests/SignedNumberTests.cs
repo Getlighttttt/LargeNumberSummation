@@ -80,4 +80,78 @@ public sealed class SignedNumberTests
 
         Assert.AreEqual("123", number.ToString());
     }
+
+    [TestMethod]
+    [DataRow(false, "1234567890")]
+    [DataRow(true, "-1234567890")]
+    public void GetLeadingDigits_LongNumber_ReturnsFirstTenDigits(
+        bool isNegative, string expected)
+    {
+        int[] digits = { 5, 4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 4, 3, 2, 1 };
+
+        var number = new SignedNumber(digits, isNegative);
+
+        Assert.AreEqual(expected, number.GetLeadingDigits(10));
+    }
+
+    [TestMethod]
+    [DataRow(false, "123")]
+    [DataRow(true, "-123")]
+    public void GetLeadingDigits_ShortNumber_ReturnsEntireNumber(
+        bool isNegative, string expected)
+    {
+        var number = new SignedNumber(new int[] { 3, 2, 1 }, isNegative);
+
+        Assert.AreEqual(expected, number.GetLeadingDigits(10));
+    }
+
+    [TestMethod]
+    public void GetLeadingDigits_ExactDigitCount_ReturnsEntireNumber()
+    {
+        int[] digits = { 0, 9, 8, 7, 6, 5, 4, 3, 2, 1 };
+
+        var number = new SignedNumber(digits, false);
+
+        Assert.AreEqual("1234567890", number.GetLeadingDigits(10));
+    }
+
+    [TestMethod]
+    public void GetLeadingDigits_Zero_ReturnsZero()
+    {
+        var number = new SignedNumber(new int[] { 0 }, false);
+
+        Assert.AreEqual("0", number.GetLeadingDigits(10));
+    }
+
+    [TestMethod]
+    public void GetLeadingDigits_FiftyOneDigitNumber_ReturnsCorrectPrefix()
+    {
+        int[] digits = new int[51];
+        digits[50] = 1;
+
+        var number = new SignedNumber(digits, false);
+
+        Assert.AreEqual("1000000000", number.GetLeadingDigits(10));
+    }
+
+    [TestMethod]
+    public void GetLeadingDigits_OneDigitRequested_ReturnsFirstDigit()
+    {
+        var number = new SignedNumber(new int[] { 3, 2, 1 }, false);
+
+        Assert.AreEqual("1", number.GetLeadingDigits(1));
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(-1)]
+    public void GetLeadingDigits_InvalidCount_ThrowsException(int count)
+    {
+        var number = new SignedNumber(new int[] { 3, 2, 1 }, false);
+
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+        {
+            number.GetLeadingDigits(count);
+        });
+    }
 }

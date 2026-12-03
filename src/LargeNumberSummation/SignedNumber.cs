@@ -58,7 +58,7 @@ public sealed class SignedNumber
     {
         return _digits[index];
     }
-    
+
     /// <summary>
     /// Returns the requested number of leading decimal digits,
     /// preserving the sign of the number.

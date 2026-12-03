@@ -29,7 +29,7 @@ public sealed class IntegrationTests
         Assert.AreEqual(
             Math.Min(10, result.DigitCount),
             outputDigits.Length);
-            
+
         foreach (char digit in outputDigits)
         {
             Assert.IsTrue(digit >= '0' && digit <= '9');
